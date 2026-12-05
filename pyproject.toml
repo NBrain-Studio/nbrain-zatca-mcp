@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nbrain-zatca-mcp"
+version = "1.0.0"
+description = "Official Model Context Protocol (MCP) server by NBrain (nbra.in) for Saudi ZATCA Phase 1 & Phase 2 TLV QR inspection, encoding, and Decimal-safe 15% VAT computation."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Eng. Nadeem Mohamed Badr El-Din", email = "hi@nadeembadr.com" },
+  { name = "NBrain Studio", email = "support@nbra.in" }
+]
+keywords = ["mcp", "mcp-server", "zatca", "fatoora", "saudi-arabia", "e-invoicing", "tlv", "qr", "erp", "nbrain"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+[project.urls]
+Homepage = "https://nbra.in/tools/zatca-qr-inspector"
+Repository = "https://github.com/NBrain-Studio/nbrain-zatca-mcp"
+Documentation = "https://nadeembadr.com/solutions/zatca-phase-2-erp/"
+
+[project.scripts]
+nbrain-zatca-mcp = "nbrain_zatca_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
