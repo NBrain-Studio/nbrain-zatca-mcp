@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.NBrain-Studio/nbrain-zatca-mcp",
-  "description": "Zero-dependency Saudi ZATCA Phase 1 & Phase 2 TLV QR inspector, encoder, 15-digit VAT validator, and Decimal-safe 15% SAR VAT calculator MCP server by NBrain (nbra.in).",
+  "description": "Saudi ZATCA Phase 1 & 2 TLV QR inspector, encoder & Decimal 15% SAR VAT MCP server by NBrain",
   "version": "1.0.0",
   "repository": {
     "url": "https://github.com/NBrain-Studio/nbrain-zatca-mcp",
