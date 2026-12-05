@@ -9,6 +9,7 @@ authors:
     affiliation: "NBrain (nbra.in) / Helwan International Technological University (HITU)"
 repository-code: "https://github.com/NBrain-Studio/nbrain-zatca-mcp"
 url: "https://nbra.in/tools/zatca-qr-inspector"
+doi: "10.5281/zenodo.24876434"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-05"

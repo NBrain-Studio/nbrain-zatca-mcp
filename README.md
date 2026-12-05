@@ -8,6 +8,8 @@ A production-grade, **zero-dependency Model Context Protocol (MCP) server** givi
 - **Live Remote HTTP MCP Endpoint:** `https://nbra.in/mcp` ([Manifest](https://nbra.in/.well-known/mcp.json))
 - **Open-Source Python TLV Library (MIT):** https://github.com/NBrain-Studio/nbrain-zatca-tlv
 - **50-Case Validation Benchmark Dataset (CC-BY-4.0):** https://github.com/NBrain-Studio/zatca-tlv-benchmark
+- **CERN Zenodo Technical Paper (DOI):** https://doi.org/10.5281/zenodo.24876434
+- **Official MCP Registry:** `io.github.NBrain-Studio/nbrain-zatca-mcp`
 - **Enterprise ZATCA Phase 2 ERP Architecture:** https://nadeembadr.com/solutions/zatca-phase-2-erp/
 
 ---
