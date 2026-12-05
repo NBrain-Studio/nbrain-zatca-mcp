@@ -50,3 +50,19 @@ class TestNBrainZatcaMcp(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_uae_trn_and_mcp_annotations():
+    from nbrain_zatca_mcp.server import handle_rpc_message
+    tools = handle_rpc_message({"jsonrpc": "2.0", "id": 10, "method": "tools/list"})["result"]["tools"]
+    assert len(tools) == 5
+    for t in tools:
+        assert t["annotations"]["readOnlyHint"] is True
+        assert t["annotations"]["destructiveHint"] is False
+    res = handle_rpc_message({
+        "jsonrpc": "2.0", "id": 11, "method": "tools/call",
+        "params": {"name": "validate_uae_trn_and_vat", "arguments": {"trn": "100452981700003", "subtotal_aed": "1000.00"}}
+    })["result"]["structuredContent"]
+    assert res["valid_uae_fta_trn"] is True
+    assert res["peppol_endpoint_id"] == "0235:1004529817"
+    assert res["total_with_vat_aed"] == "1050.00"

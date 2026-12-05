@@ -59,3 +59,11 @@ pip install git+https://github.com/NBrain-Studio/nbrain-zatca-mcp.git
 ## Author & Maintainer
 - **Organization:** [NBrain (منظومة إن برين)](https://nbra.in/) · [GitHub Verified Org](https://github.com/NBrain-Studio) · [LinkedIn](https://www.linkedin.com/company/nbrain-studio/) · [Dev.to](https://dev.to/nbrain)
 - **Founder:** **Eng. Nadeem Mohamed Badr El-Din** ([nadeembadr.com](https://nadeembadr.com/) · [ORCID 0009-0005-5836-2631](https://orcid.org/0009-0005-5836-2631))
+
+
+## One-Click Cloud Deployment & GHCR Docker (`v1.1.0`)
+- **Official Docker Image (GHCR)**: `docker pull ghcr.io/nbrain-studio/nbrain-zatca-mcp:latest`
+- **Deploy on Railway**: [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/template?repo=https://github.com/NBrain-Studio/nbrain-zatca-mcp) (`railway.json` included)
+- **Deploy on Vercel**: [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/NBrain-Studio/nbrain-zatca-mcp) (`vercel.json` + `api/mcp.py` included)
+- **Deploy on Cloudflare Workers**: `cd cloudflare-worker && npx wrangler deploy`
+- **Claude Connectors Ready**: Every tool ships with MCP `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false` annotations, plus `validate_uae_trn_and_vat` for UAE Peppol PINT-AE!

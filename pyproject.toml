@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nbrain-zatca-mcp"
-version = "1.0.0"
+version = "1.1.0"
 description = "Official Model Context Protocol (MCP) server by NBrain (nbra.in) for Saudi ZATCA Phase 1 & Phase 2 TLV QR inspection, encoding, and Decimal-safe 15% VAT computation."
 readme = "README.md"
 license = { text = "MIT" }

@@ -27,6 +27,13 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "decode_zatca_tlv",
         "description": "Decode and validate a Saudi ZATCA Phase 1 (Tags 1-5) or Phase 2 (Tags 1-9) Base64 TLV QR payload.",
+        "annotations": {
+            "title": "Decode Saudi ZATCA TLV QR",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -38,6 +45,13 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "encode_zatca_tlv",
         "description": "Encode Saudi ZATCA Phase 1 invoice fields into a compliant UTF-8 Base64 TLV QR string.",
+        "annotations": {
+            "title": "Encode Saudi ZATCA Phase 1 TLV QR",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -53,6 +67,13 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "validate_saudi_vat_number",
         "description": "Validate whether a string conforms to Saudi ZATCA 15-digit VAT registration format (3XXXXXXXXXXXXX3).",
+        "annotations": {
+            "title": "Validate Saudi 15-Digit VAT Number",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "properties": {"vat_number": {"type": "string"}},
@@ -61,7 +82,14 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "calculate_saudi_vat",
-        "description": "Compute exact Saudi 15% VAT (or custom VAT percentage) using Decimal ROUND_HALF_UP halala arithmetic.",
+        "description": "Compute exact Saudi 15% VAT (or Bahrain 10%, Egypt 14%, UAE/Oman 5%) using Decimal ROUND_HALF_UP arithmetic.",
+        "annotations": {
+            "title": "Calculate GCC & Egypt VAT (Decimal Safe)",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -69,6 +97,25 @@ TOOLS: list[dict[str, Any]] = [
                 "vat_rate": {"type": "string", "description": "VAT percentage, default '15'"},
             },
             "required": ["subtotal"],
+        },
+    },
+    {
+        "name": "validate_uae_trn_and_vat",
+        "description": "Validate a 15-digit UAE FTA TRN (100XXXXXXXXXXXX), derive the 10-digit Peppol PINT-AE TIN (scheme 0235), and compute exact 5% AED VAT.",
+        "annotations": {
+            "title": "Validate UAE FTA TRN & PINT-AE VAT",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "trn": {"type": "string", "description": "15-digit UAE FTA TRN starting with 100"},
+                "subtotal_aed": {"type": "string", "description": "Optional net invoice amount in AED"},
+            },
+            "required": ["trn"],
         },
     },
 ]
@@ -174,6 +221,37 @@ def calculate_saudi_vat(subtotal: str, vat_rate: str = "15") -> dict[str, Any]:
     }
 
 
+def validate_uae_trn_and_vat(trn: str, subtotal_aed: str = "") -> dict[str, Any]:
+    clean = re.sub(r"\s+", "", str(trn or ""))
+    valid_trn = bool(re.fullmatch(r"100\d{12}", clean))
+    tin = clean[:10] if len(clean) >= 10 else ""
+    out: dict[str, Any] = {
+        "trn": clean,
+        "valid_uae_fta_trn": valid_trn,
+        "peppol_tin": tin if valid_trn else None,
+        "peppol_endpoint_id": f"0235:{tin}" if valid_trn else None,
+        "pint_ae_customization_id": "urn:peppol:pint:billing-1@ae-1",
+        "standard_vat_rate_percent": "5",
+        "currency": "AED",
+    }
+    raw_sub = str(subtotal_aed or "").strip()
+    if raw_sub:
+        try:
+            sub = Decimal(raw_sub)
+        except InvalidOperation as exc:
+            raise ValueError("subtotal_aed must be a valid decimal string.") from exc
+        if sub < 0:
+            raise ValueError("subtotal_aed must be >= 0.")
+        q = Decimal("0.01")
+        sub_q = sub.quantize(q, rounding=ROUND_HALF_UP)
+        vat_q = (sub_q * Decimal("5") / Decimal("100")).quantize(q, rounding=ROUND_HALF_UP)
+        tot_q = (sub_q + vat_q).quantize(q, rounding=ROUND_HALF_UP)
+        out["subtotal_aed"] = f"{sub_q:.2f}"
+        out["vat_amount_aed"] = f"{vat_q:.2f}"
+        out["total_with_vat_aed"] = f"{tot_q:.2f}"
+    return out
+
+
 def handle_rpc_message(req: dict[str, Any]) -> dict[str, Any] | None:
     rpc_id = req.get("id")
     method = str(req.get("method") or "")
@@ -187,7 +265,7 @@ def handle_rpc_message(req: dict[str, Any]) -> dict[str, Any] | None:
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "nbrain-zatca-mcp", "version": "1.0.0"},
+                "serverInfo": {"name": "nbrain-zatca-mcp", "version": "1.1.0"},
             },
         }
     if method == "tools/list":
@@ -212,6 +290,11 @@ def handle_rpc_message(req: dict[str, Any]) -> dict[str, Any] | None:
                 out = calculate_saudi_vat(
                     subtotal=str(args.get("subtotal") or ""),
                     vat_rate=str(args.get("vat_rate") or "15"),
+                )
+            elif name == "validate_uae_trn_and_vat":
+                out = validate_uae_trn_and_vat(
+                    trn=str(args.get("trn") or ""),
+                    subtotal_aed=str(args.get("subtotal_aed") or ""),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
